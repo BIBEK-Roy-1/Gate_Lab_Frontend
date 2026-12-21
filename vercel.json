@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "node build-vercel.js",
+  "outputDirectory": "vercel-public",
+  "regions": ["sin1"],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 120,
+      "includeFiles": "dist/client/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?route=/api/:path*"
+    },
+    {
+      "source": "/questions-2025/:path*",
+      "destination": "/api/index?route=/questions-2025/:path*"
+    },
+    {
+      "source": "/archive-questions/:path*",
+      "destination": "/api/index?route=/archive-questions/:path*"
+    },
+    {
+      "source": "/pdfs/:path*",
+      "destination": "/api/index?route=/pdfs/:path*"
+    }
+  ]
+}

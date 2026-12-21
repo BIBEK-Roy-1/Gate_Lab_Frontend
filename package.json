@@ -1,0 +1,13 @@
+{
+  "name": "gate-lab-frontend",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env relay.js",
+    "build": "node build-vercel.js",
+    "test": "node --test relay.test.js"
+  }
+}

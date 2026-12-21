@@ -1,0 +1,36 @@
+import { mkdir, copyFile, rm } from 'node:fs/promises';
+
+const publicFiles = [
+    'index.html',
+    'load.js',
+    'account.js',
+    'app.js',
+    'exam.js',
+    'admin.js',
+    'lab.css',
+    'exam.css',
+    'summit.svg',
+    'favicon.ico',
+    'three.js',
+    'cat.js',
+    'waiting.css',
+    'waiting.js'
+];
+
+await rm('vercel-public', {
+    recursive: true,
+    force: true
+});
+
+await mkdir('vercel-public', {
+    recursive: true
+});
+
+for (const file of publicFiles) {
+    await copyFile(
+        `dist/client/${file}`,
+        `vercel-public/${file}`
+    );
+}
+
+console.log('Vercel public assets prepared.');

@@ -1,0 +1,143 @@
+.mode-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:22px auto}
+.mode-tile{display:flex;flex-direction:column;align-items:start;text-align:left;background:white;border:1px solid var(--line);border-radius:18px;padding:21px;gap:5px;color:var(--ink);transition:.16s;position:relative}
+.mode-tile .icon{width:46px;height:46px;margin-bottom:10px}
+.mode-tile strong{font-size:19px;letter-spacing:-.03em}
+.mode-tile:hover{transform:translateY(-3px);border-color:var(--tone)}
+.mode-tile[aria-pressed=true]{border-color:var(--violet);box-shadow:0 0 0 1px var(--violet);background:linear-gradient(135deg,#fff,#f3efff)}
+.mode-tile[aria-pressed=true]::after{content:'✓';display:grid;place-items:center;position:absolute;top:16px;right:16px;background:var(--violet);color:white;width:23px;height:23px;border-radius:50%;font-size:14px}
+.exam-setup{max-width:none;padding:26px 30px;animation:enter .25s ease-out}
+.exam-setup h2,.exam-dialog h2{margin:0;font-size:22px;letter-spacing:-.03em}
+.setup-fields{display:flex;gap:15px;flex-wrap:wrap}
+.setup-fields label{display:grid;gap:5px;font-weight:650;font-size:14px;flex:1 1 185px;min-width:0;margin-top:14px}
+.setup-fields select{width:100%;font-weight:500;font-size:16px;white-space:nowrap;text-overflow:ellipsis}
+.exam-stats{display:grid;grid-template-columns:repeat(3,1fr);background:#f6f5ff;border-radius:16px;text-align:center;padding:18px 0;margin:20px 0}
+.exam-stats div{display:grid;color:var(--dim);font-size:14px}
+.exam-stats div+div{border-left:1px solid #d7d4e9}
+.exam-stats strong{font-size:26px;color:var(--violet);line-height:1.2}
+.guide summary{color:var(--violet);font-weight:650}
+.cbt-rules{padding-left:22px;line-height:1.55}.cbt-rules li{margin:9px 0}
+.partial{background:#fff2d8;color:#804708;padding:12px;border-radius:8px}
+.setup-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.exam-setup .primary{min-width:170px;margin-bottom:6px}
+.in-test{background:white;overflow:hidden}
+.in-test header{display:none}
+.in-test main{padding:0;max-width:none}
+.exam{font:16px/1.35 Arial,sans-serif;color:#1b2939;display:grid;grid-template-columns:minmax(0,1fr) 318px;grid-template-rows:auto auto minmax(0,1fr);height:100dvh;background:white}
+.exam button,.key,.blue{padding:10px 16px;font:600 15px/1.25 Arial,sans-serif;color:#182f43;background:white;border:1px solid #aebecb;border-radius:4px}
+.exam button:hover,.key:hover{background:#e2f2ff;color:#104573}
+.exam button:focus-visible,.exam-dialog button:focus-visible{outline:3px solid #efab25;outline-offset:1px}
+.exam .blue,.blue{background:#0877b8;color:white;border-color:#07669d}
+.exam .blue:hover,.blue:hover{background:#06568d;color:white}
+.exam-banner,.exam-strip,.exam-tools,.exam-tabs,.exam-controls,.exam-mark,.candidate,.mobile-tools{display:flex;align-items:center;gap:10px}
+.exam-banner,.exam-strip{grid-column:1/-1;justify-content:space-between;padding:9px 20px}
+.exam-banner{background:#153658;color:white;border-bottom:3px solid #f5a22e}
+.exam-banner h1{font-size:19px;display:flex;align-items:center;gap:10px;margin:0}
+.exam-tools{gap:0}
+.exam-tools button{color:white;border:0;border-radius:0;background:none;font-size:14px;padding:8px 13px}
+.exam-tools button+button{border-left:1px solid #ffffff40}
+.exam-strip{background:#f3f7fb;border-bottom:1px solid #bdced9}
+.exam-strip>strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.exam-strip span{flex:none}
+#exam-time{font-variant-numeric:tabular-nums;font-size:19px;padding-left:6px}
+.urgent,.minus{color:#b52422}.plus{color:#107637}
+.exam-main,.palette{display:flex;flex-direction:column;min-height:0;min-width:0}
+.exam-tabs{padding:7px 18px;border-bottom:1px solid #bacbd5}
+.exam-tabs button{font-size:14px;padding:8px 14px}
+.exam-tabs [aria-pressed=true]{background:#1476ad;color:white;border-color:#1476ad}
+.exam-mark{font-size:14px;border-bottom:1px solid #d5e0e7;padding:9px 20px;flex-wrap:wrap}
+.exam-mark strong{margin-right:auto}.exam-mark span{font-weight:600}
+.exam-sheet{flex:1;overflow:auto;padding:16px 24px 32px;overscroll-behavior:contain}
+.q-title{font-size:18px;margin:0 0 12px;border-bottom:1px solid #d6dde2;padding-bottom:10px;outline:none}
+.exam-sheet img{width:min(100%,780px);border:none;padding:0;margin:12px 0}
+.exam-sheet .transcript{font-size:14px}
+.response{margin:20px 0 5px;display:flex;align-items:start;gap:10px;flex-wrap:wrap}
+.response strong{width:100%;font-size:15px}
+.response label{padding:9px 18px 9px 12px;display:flex;align-items:center;gap:7px;border:1px solid #c5d4dd;border-radius:4px;cursor:pointer}
+.response label:has(:checked){border-color:#217cb4;background:#e3f4ff}
+.response input:is([type=radio],[type=checkbox]){width:17px;height:17px;accent-color:#076caa}
+.response input:not([type]),.calculator input{padding:10px;border:1px solid #8da9bc;border-radius:4px;font:20px monospace;width:220px;max-width:100%}
+.number-pad{width:220px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.number-pad button:last-child{grid-column:span 2}
+.response:has(.number-pad){flex-direction:column}
+.exam-controls,.submit-row{border-top:1px solid #afc2cf;background:#f8fafc;padding:12px 18px}
+.exam-controls .blue{margin-left:auto}
+.palette{background:#e4f3fb;border-left:2px solid #a9bdcb}
+.candidate{background:#fff;padding:11px 15px;border-bottom:1px solid #cad7df}
+.candidate>span{background:#e7f2fa;color:#195a88;border-radius:4px;padding:8px}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 6px;padding:14px 12px;background:white}
+.legend>div{display:flex;gap:6px;align-items:center;font-size:13px}
+.legend>div:last-child{grid-column:1/-1}
+.section-name{background:#c1e2f6;padding:10px 15px}
+.numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 9px;overflow:auto;padding:17px 14px;align-content:start;justify-items:center;flex:1}
+.exam .dot,.dot{position:relative;display:grid;place-items:center;flex-shrink:0;background:#f2f3f4;border:1px solid #9eabb4;border-radius:3px;padding:0;color:#1d2a3b;font:bold 15px Arial;width:42px;height:37px}
+.legend .dot{width:32px;height:29px;font-size:13px}
+.dot.s1,.dot.s2,.dot.s3,.dot.s4{color:white;border:none}
+.dot.s1{background:#cf412b;clip-path:polygon(0 0,100% 0,100% 75%,75% 100%,25% 100%,0 75%)}
+.dot.s2{background:#198344;clip-path:polygon(0 25%,25% 0,75% 0,100% 25%,100% 100%,0 100%)}
+.dot.s3,.dot.s4{background:#7450ae;border-radius:50%}
+.dot.s4:after{content:'✓';background:#128740;color:#fff;font-size:11px;position:absolute;right:-3px;bottom:-2px;border:1px solid white;border-radius:50%;width:14px;height:14px;text-align:center}
+.numbers .dot[aria-current]{box-shadow:inset 0 0 0 3px #183755,inset 0 0 0 4px white}
+.numbers .dot:hover{filter:brightness(.92);transform:scale(1.05)}
+.submit-row{text-align:center}.submit-row button{min-width:148px}
+.mobile-tools{display:none}
+.exam-dialog{width:min(540px,94vw);max-height:85dvh;border:1px solid #ceddea;border-radius:14px;padding:22px;color:var(--ink);box-shadow:0 20px 60px #172c5555}
+.exam-dialog::backdrop{background:#0a1b35a1}
+.exam-dialog .row{margin-bottom:15px}
+.exam-dialog:has(.all-paper){width:min(860px,94vw)}
+.exam-dialog .row{position:sticky;top:-22px;background:white;z-index:1;padding:8px 0}
+.calculator input{width:100%;text-align:right;margin-bottom:8px}
+.calculator>div{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.calculator button{padding:12px 2px}
+@media(max-width:940px){
+ .mode-grid{grid-template-columns:repeat(2,1fr)}
+ .palette{display:none}.mobile-tools{display:flex;justify-content:space-between;background:#e2f1fc;padding:6px 12px}
+ .exam{grid-template-columns:100%;grid-template-rows:auto auto auto minmax(0,1fr)}
+ .exam-banner{flex-wrap:wrap;gap:4px}.exam button{font-size:14px;padding:9px}
+ .exam-banner,.exam-strip,.exam-mark,.exam-tabs{padding:7px 12px}
+ .exam-sheet{padding:14px}
+}
+@media(max-width:600px){
+ .mode-grid{gap:10px;margin:12px auto}.mode-tile{padding:14px}.mode-tile strong{font-size:16px}.mode-tile .icon{width:36px;height:36px;margin-bottom:2px}
+ .mode-tile .note{font-size:13px}.exam-setup{padding:16px}.setup-fields{gap:0}
+ .exam-banner h1{display:none}.exam-tools{width:100%;justify-content:space-between}
+ .exam-tools button{font-size:13px;padding:6px 4px;flex:1 0 auto}
+ .exam-tabs button,.mobile-tools button{font-size:13px;padding:7px}
+ .exam-strip{font-size:14px}#exam-time{font-size:16px}
+ .exam-mark{font-size:13px;gap:4px 10px}.exam-sheet{padding:12px}
+ .exam-controls{gap:5px;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+ .exam-controls button{font-size:13px;padding:8px 4px;flex:1;align-self:stretch}
+ .exam-controls button:first-child{flex:1.25}
+ .response label{padding:8px;flex:1;justify-content:center}.response{gap:5px}
+ .exam-dialog{padding:14px}.exam-dialog .row{top:-14px}.numbers{gap:12px 4px;padding:12px 4px}
+ .exam-dialog .legend{padding:10px 0}.exam-dialog h2{font-size:18px}
+}
+@media(max-height:530px){.in-test{overflow:auto}.exam{height:auto;min-height:100dvh}.exam-controls{position:sticky;bottom:0}.exam-strip{position:sticky;top:0;z-index:1}}
+.fixed-options{margin:0;border-top:1px solid #ccd9e3;align-items:center;gap:10px;padding:10px 18px;background:white}
+.fixed-options strong{width:auto;margin-right:8px}
+.fixed-options label{padding-block:7px}
+.exam-dialog:has(.calculator){width:min(400px,94vw);margin:12vh 3vw auto auto}
+.exam-dialog:has(.calculator)::backdrop{background:#1429441f}
+@media(max-width:600px){
+ .fixed-options{gap:5px;padding:7px 10px}.fixed-options strong{font-size:13px;width:100%}.fixed-options label{padding:5px 3px}
+ .exam-dialog:has(.calculator){margin:auto}
+}
+@media(max-height:530px){.fixed-options{position:sticky;bottom:55px}}
+
+/* Keep the distinct CBT workspace, refine the study setup and touch targets. */
+.mode-grid{gap:12px}
+.mode-tile{border-radius:12px;padding:16px;gap:6px;background:#fff;box-shadow:none}
+.mode-tile strong{font-weight:680;font-size:17px;letter-spacing:-.01em}
+.mode-tile:hover{transform:none}
+.mode-tile[aria-pressed=true]{background:#f6f3fd;box-shadow:none;border:1px solid var(--violet)}
+.mode-tile[aria-pressed=true]::after{top:12px;right:12px;width:19px;height:19px;font-size:12px}
+.exam-stats{border-radius:10px}
+.exam-setup h2,.exam-dialog h2{font-weight:700;letter-spacing:-.02em}
+.exam-dialog{border-radius:12px}
+.in-test main{padding:0}
+@media(max-width:600px){
+ .mode-tile{padding:12px}.mode-tile strong{font-size:15px}.mode-tile .note{font-size:12px}
+ .exam-setup{padding:15px}.setup-fields label{flex-basis:100%}
+ .exam button,.response label{min-height:40px}
+ .exam-controls button{min-height:44px}
+ .exam-tools button{min-height:36px}
+}
