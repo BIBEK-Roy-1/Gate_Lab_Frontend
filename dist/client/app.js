@@ -32,17 +32,10 @@ function glyph(name,size=19){
   span.innerHTML='<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="'+(name==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[name]+'"/></svg>';
   return span;
 }
-let saved=true;
-const storageKey='gate-lab-answers-v1';
-function readProgress(){
-  try{return new Map(JSON.parse(localStorage.getItem(storageKey)||'[]'))}
-  catch{saved=false;return new Map()}
-}
+const solved=new Set(boot.solved||[]);
 function storeAnswer(id,answer){
   subjectAnswers.delete(id);
   if(answer!==undefined)subjectAnswers.set(id,answer);
-  if(boot.user)return;
-  try{localStorage.setItem("lab-guest-results",JSON.stringify([...solutions]));localStorage.setItem(storageKey,JSON.stringify([...subjectAnswers]));saved=true}catch{saved=false}
 }
 function meter(bank,label='',small=false){
   const box=node('div','','meter'),row=node('div','','row'),track=node('div','','track'),fill=node('i');
@@ -67,6 +60,67 @@ function meter(bank,label='',small=false){
   box.update();
   return box;
 }
+const layoutDefaults={theme:'Light',view:'Cards',space:'Comfortable',accent:'Violet',size:'Standard',order:['progress','tools','topic','mock','year'],hidden:[]};
+let layout={...structuredClone(layoutDefaults),...boot.layout,theme:boot.layout?.theme==='Dark'?'Dark':'Light'};
+const widgetLabels={progress:'Progress banner',tools:'Score calculator & history',topic:'Topic practice',mock:'Mock test',year:'Previous papers'};
+function applyLayout(){
+ showTheme(layout.theme);
+ // Cache only the appearance for the next loading screen, never account data.
+ try{localStorage.setItem('lab-color-mode',layout.theme)}catch{}
+ const el=document.body;
+ el.dataset.view=layout.view;el.dataset.space=layout.space;el.dataset.size=layout.size;
+ el.style.setProperty('--accent',({Violet:'#5935ce',Ocean:'#1556ac',Forest:'#08755b',Berry:'#a02660'})[layout.accent]);
+}
+function editLayout(){
+ const draft=structuredClone(layout);
+ const content=node('div','','layout-editor');
+ function draw(){
+  content.replaceChildren();
+  const fields=node('div','','score-fields');
+  for(const [key,label,options] of [['view','Home layout',['Cards','List']],['space','Spacing',['Comfortable','Compact']],['accent','Accent',['Violet','Ocean','Forest','Berry']],['size','Reading size',['Standard','Large']]]){
+   const wrap=node('label',label),el=node('select');
+   options.forEach(v=>el.append(node('option',v)));el.value=draft[key];el.onchange=()=>{draft[key]=el.value;};
+   wrap.append(el);fields.append(wrap);
+  }
+  content.append(fields,node('strong','Home sections'),node('p','Choose what to show and move sections up or down. Navigation stays available.','note'));
+  draft.order.forEach((key,i)=>{
+   const row=node('div','','widget-choice'),wrap=node('label',widgetLabels[key]),box=node('input');
+   box.type='checkbox';box.checked=!draft.hidden.includes(key);wrap.prepend(box);
+   box.onchange=()=>{draft.hidden=draft.hidden.filter(v=>v!==key);if(!box.checked)draft.hidden.push(key)};
+   row.append(wrap);
+   for(const dir of [-1,1]){
+    const j=i+dir;
+    const move=button(dir<0?'↑':'↓',()=>{
+     [draft.order[i],draft.order[j]]=[draft.order[j],draft.order[i]];draw();
+     content.querySelectorAll('.widget-choice')[j].querySelector('input').focus();
+    },'ghost',j<0||j>=draft.order.length);
+    move.setAttribute('aria-label','Move '+widgetLabels[key]+(dir<0?' up':' down'));row.append(move);
+   }
+   content.append(row);
+  });
+  const error=node('p','','minus');error.setAttribute('role','alert');
+  const save=button('Save layout',async()=>{
+   if(draft.hidden.length===draft.order.length){error.textContent='Keep at least one section visible.';return}
+   save.disabled=true;
+   try{const result=await api('layout',draft);layout=result.layout;applyLayout();render()}
+   catch(e){error.textContent=e.message;save.disabled=false}
+  });
+  content.append(error,save,button('Restore defaults',()=>{Object.assign(draft,structuredClone(layoutDefaults),{theme:layout.theme});draw()},'ghost'));
+ }
+ draw();modal('Customise layout',content);
+
+}
+applyLayout();
+
+function greetingAt(hour){
+ return hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+}
+function refreshGreeting(){
+ const text=document.querySelector('.home-greeting');
+ if(text)text.textContent=greetingAt(new Date().getHours())+', ';
+}
+setInterval(refreshGreeting,60000);
+document.addEventListener('visibilitychange',refreshGreeting);
 function renderHome(){
   const hero=node('section','','hero'),art=node('img'),copy=node('div');
   art.src='summit.svg';art.alt='';
@@ -86,9 +140,11 @@ function renderHome(){
     app.querySelectorAll('.panel')[index%20]?.scrollIntoView({block:'start'});
   });
   start.prepend(glyph('play',16));
-  copy.append(tag,node('h1',last?'Welcome back!':'Ready to practice?'),meter(questions,'Your progress'),start);
+  const greeting=node('h1');
+  greeting.append(node('span',greetingAt(new Date().getHours())+', ','home-greeting'),node('span',boot.user.name+'!','home-username'));
+  copy.append(tag,greeting,meter(questions,'Your progress'),start);
   hero.append(art,copy);
-  const grid=node('div','','grid');
+  const grid=node('div','','grid home-grid'),widgets={};
   const modes=[
     ['topic','topic',topics.length+' subjects','Pick a subject and narrow it down by category, year or question type.','Explore subjects'],
     ['year','year',gatePapers.length+' papers','Open or download original GATE papers from the last 20 years.','Browse papers'],
@@ -98,12 +154,18 @@ function renderHome(){
     const card=node('section','','card'),symbol=glyph(icon,31);
     tint(card,i);symbol.className='icon';
     card.append(symbol,node('span',count,'count'),node('h2',labels[mode]),node('p',description),button(action,()=>go(mode),'mode-btn'));
-    grid.append(card);
+    widgets[mode]=card;
   });
-  app.append(hero,node('h2','Practice modes','subtitle'),grid);
+  const strip=node('section','','panel study-strip');
+  strip.append(node('strong',solved.size+' questions solved'),button('Test history',()=>go('history'),'ghost'));
+  const tools=node('div','','home-actions');
+  tools.append(button('Manual score & rank',()=>go('analysis'),'ghost'),button('Customise layout',editLayout,'ghost'));
+  widgets.progress=hero;widgets.tools=strip;
+  for(const key of layout.order)if(!layout.hidden.includes(key))grid.append(widgets[key]);
+  app.append(tools,grid);
 }
 
-const subjectAnswers=boot.user?new Map(boot.attempts.map(([id,a])=>[id,a])):readProgress();
+const subjectAnswers=new Map(boot.attempts.map(([id,a])=>[id,a]));
 const solutions=new Map(boot.attempts.map(([id,,r])=>[id,r]));
 const examYears=[...new Set(gatePapers.map(paper=>paper.year))];
 const marksTotal=10;
@@ -137,7 +199,7 @@ function showRoute(){
     subjectPage=1;
   }
   topic=nextTopic;
-  page=topic?"topic":route==="board"||route==="admin"&&boot.user?.admin||Object.hasOwn(labels,route)?route:"home";
+  page=topic?"topic":route==="analysis"||route==="history"||route==="board"||route==="admin"&&boot.user?.admin||Object.hasOwn(labels,route)?route:"home";
   render();
 }
 function go(target){
@@ -289,7 +351,7 @@ function renderQuestion(q,selected,reveal,onAnswer,progressText,progressValue,pr
     form.append(node("p","Official grading unavailable for this question.","note"),field,button("Save response",async()=>{
       if(!field.value.trim()){status.textContent="Enter a response first.";return;}
       if(!await onAnswer(field.value.trim()))return;
-      status.textContent=boot.user?"Response saved to your account.":saved?"Response saved in this browser.":"Saved for this session only.";
+      status.textContent="Response saved to your account.";
     }),status);
     panel.append(form);
     const content=solutionContent(q);
@@ -411,7 +473,7 @@ function renderSubject(){
       card.inert=true;
       try{
         const answer=await api('practice',{id:q.id,answer:index});
-        solutions.set(q.id,answer);storeAnswer(q.id,index);
+        if(answer.correct&&!q.bonus)solved.add(q.id);solutions.set(q.id,answer);storeAnswer(q.id,index);
         if(!card.isConnected)return true;
         app.querySelector('.meter').update();
         const answered=practiceCard(q);
@@ -497,6 +559,7 @@ function mockSet(bank){
   return null;
 }
 function render(){
+  showTheme(layout.theme);
   document.body.classList.toggle("in-test",page==="mock"&&!!mock&&!mock.finished);
   document.querySelector("dialog")?.remove();
   nav.replaceChildren();
@@ -512,16 +575,15 @@ function render(){
   accountNav();
   app.replaceChildren();
   app.classList.remove("wide");
-  if(page==="admin")adminPanel();
+  if(page==="analysis")scorePage();
+  else if(page==="history")historyPage();
+  else if(page==="admin")adminPanel();
   else if(page==="board")leaderboard();
   else if(page==="home") renderHome();
   else if(page==="mock") renderMock();
   else if(page==="year") renderArchive();
   else if(topic) renderSubject();
   else renderSubjects();
-}
-if(!boot.user){
-  try{for(const [id,r] of JSON.parse(localStorage.getItem('lab-guest-results')||'[]'))if(subjectAnswers.has(id))solutions.set(id,r)}catch{}
 }
 showRoute();
 setInterval(updateClock,500);

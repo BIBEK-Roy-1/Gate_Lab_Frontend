@@ -1,4 +1,9 @@
 let boot;
+function showTheme(value){
+ document.documentElement.dataset.theme=value==='Dark'?'dark':'light';
+}
+try{showTheme(localStorage.getItem('lab-color-mode'))}catch{showTheme('Light')}
+
 const root=document.querySelector('#app');
 document.body.classList.add('auth-only');
 const stopWaiting=showWaiting(root);
@@ -23,7 +28,7 @@ function entry(signup=false,message=''){
  const pass=field('Password','password',signup?'new-password':'current-password');
  pass.minLength=6;pass.maxLength=128;pass.placeholder='Your password';
  if(signup){
-   const n=document.createElement('small');n.textContent='At least 6 characters. Usernames use letters, numbers and underscores.';n.className='note';form.append(n);
+   const n=document.createElement('small');n.textContent='Use 6–128 password characters. Usernames use letters, numbers and underscores.';n.className='note';form.append(n);
  }
  const status=document.createElement('p');status.className='entry-status';status.setAttribute('role','status');
  status.textContent=message||(!boot?.connected?'Account service is not connected yet. Practice requires sign-in.':'');
@@ -56,7 +61,7 @@ async function connectLab(){
    if(response.ok){
     const data=await response.json();
     if(typeof data.connected==='boolean'){
-     boot=data;stopWaiting();
+     boot=data;await stopWaiting(data.connected);
      if(!data.user){entry();return}
      document.body.classList.remove('auth-only');
      const script=document.createElement('script');script.src='app.js';
@@ -67,6 +72,6 @@ async function connectLab(){
   }catch{}
   await new Promise(resolve=>setTimeout(resolve,Math.max(0,Math.min(3500,deadline-Date.now()))));
  }
- stopWaiting();entry(false,'The server is taking longer than expected. Check your connection and try again.');
+ await stopWaiting();entry(false,'The server is taking longer than expected. Check your connection and try again.');
 }
 connectLab();
